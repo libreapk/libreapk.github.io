@@ -23,6 +23,7 @@
     const REPO = "libreapk.github.io";
     const BRANCH = "main";
     const APPS_PATH = "apps";
+    const BASE = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/${APPS_PATH}/`;
 
     const statusEl = document.getElementById("status");
     const listEl = document.getElementById("app-list");
@@ -33,7 +34,7 @@
     function rawUrl(path) {
       return `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/${path}`;
     }
-
+    
     function repoUrl(path) {
       return `https://github.com/${OWNER}/${REPO}/blob/${BRANCH}/${path}`;
     }
@@ -66,8 +67,8 @@
               packageName: manifest?.packageName || "",
               version: manifest?.version || "",
               summary: manifest?.summary || "",
-              downloadUrl: manifest?.downloadUrl || "",
-              iconUrl: manifest?.iconUrl || "",
+              downloadUrl: manifest?.downloadUrl ? BASE + manifest.downloadUrl : "",
+              iconUrl: manifest?.iconUrl ? BASE + manifest.iconUrl : "",
               sourceUrl: repoUrl(entry.path)
             };
           }
