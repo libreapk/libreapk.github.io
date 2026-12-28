@@ -1,0 +1,8 @@
+{
+  "name": "Termux",
+  "packageName": "org.libreapk.termux",
+  "version": "1.0.0",
+  "summary": "Android CLI emulator",
+  "downloadUrl": "https://f-droid.org/repo/com.termux_1022.apk",
+  "iconUrl": "https://f-droid.org/repo/com.termux/en-US/icon_7jMZ7XD80oeucmGEaTwktIRZexLtGWvJfKdVD6Wu2SI=.png"
+}
