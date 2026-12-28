@@ -1,4 +1,5 @@
 {
+  "local": false,
   "name": "Termux",
   "packageName": "org.libreapk.termux",
   "version": "1.0.0",
