@@ -1,0 +1,8 @@
+{
+  "name": "SketchWare",
+  "packageName": "org.libreapk.sw",
+  "version": "1.0.0",
+  "summary": "Simple yet powerful tool to make APK's",
+  "downloadUrl": "https://sketchware.pro/downloading?start=1",
+  "iconUrl": "https://sketchware-docs.vercel.app/img/logo.png"
+}
