@@ -1,4 +1,5 @@
 {
+  "local": false,
   "name": "SketchWare",
   "packageName": "org.libreapk.sw",
   "version": "1.0.0",
