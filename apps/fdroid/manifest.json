@@ -1,0 +1,9 @@
+{
+  "local": true,
+  "name": "F-Droid",
+  "packageName": "org.libreapk.fdroid",
+  "version": "1.0.0",
+  "summary": "FOSS App Store",
+  "iconUrl": "fdroid/icon.png",
+  "downloadUrl": "fdroid/fdroid.apk"
+}
