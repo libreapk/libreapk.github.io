@@ -30,10 +30,11 @@
     const searchEl = document.getElementById("search");
 
     let allApps = [];
-
-    function resolveUrl(value) {
+    
+    function resolveAssetUrl(value, isLocal) {
       if (!value) return "";
-      return /^https?:\/\//i.test(value) ? value : BASE + value.replace(/^\/+/, "");
+      if (!isLocal || /^https?:\/\//i.test(value)) return value;
+      return BASE + value.replace(/^\/+/, "");
     }
 
     function rawUrl(path) {
@@ -66,14 +67,16 @@
         const items = await Promise.all(entries.map(async (entry) => {
           if (entry.type === "dir") {
             const manifest = await fetchJsonSafe(rawUrl(`${entry.path}/manifest.json`));
+            const slug = entry.name;
+            const isLocal = Boolean(manifest?.local);
             return {
-              slug: entry.name,
-              name: manifest?.name || entry.name,
+              slug,
+              name: manifest?.name || slug,
               packageName: manifest?.packageName || "",
               version: manifest?.version || "",
               summary: manifest?.summary || "",
-              downloadUrl: resolveUrl(manifest?.downloadUrl || ""),
-              iconUrl: resolveUrl(manifest?.iconUrl || ""),
+              downloadUrl: resolveAssetUrl(manifest?.downloadUrl || "", isLocal),
+              iconUrl: resolveAssetUrl(manifest?.iconUrl || "", isLocal),
               sourceUrl: repoUrl(entry.path)
             };
           }
@@ -81,14 +84,15 @@
           if (entry.type === "file" && entry.name.endsWith(".json")) {
             const manifest = await fetchJsonSafe(rawUrl(entry.path));
             const slug = entry.name.replace(/\.json$/i, "");
+            const isLocal = Boolean(manifest?.local);
             return {
               slug,
               name: manifest?.name || slug,
               packageName: manifest?.packageName || "",
               version: manifest?.version || "",
               summary: manifest?.summary || "",
-              downloadUrl: manifest?.downloadUrl || "",
-              iconUrl: manifest?.iconUrl || "",
+              downloadUrl: resolveAssetUrl(manifest?.downloadUrl || "", isLocal),
+              iconUrl: resolveAssetUrl(manifest?.iconUrl || "", isLocal),
               sourceUrl: repoUrl(entry.path)
             };
           }
