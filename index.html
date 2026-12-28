@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>V-Droid</title>
+</head>
+<body>
+  <header>
+    <h1>LibreAPK</h1>
+    <p>Apps listed from the <code>apps/</code> directory.</p>
+    <label for="search">Filter:</label>
+    <input id="search" type="search" placeholder="Search for apps..." />
+  </header>
+
+  <main>
+    <p id="status">Loading... :D</p>
+    <ul id="app-list" hidden></ul>
+  </main>
+
+  <script>
+    const OWNER = "YOUR_GITHUB_OWNER";
+    const REPO = "YOUR_GITHUB_REPO";
+    const BRANCH = "main";
+    const APPS_PATH = "apps";
+
+    const statusEl = document.getElementById("status");
+    const listEl = document.getElementById("app-list");
+    const searchEl = document.getElementById("search");
+
+    let allApps = [];
+
+    function rawUrl(path) {
+      return `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/${path}`;
+    }
+
+    function repoUrl(path) {
+      return `https://github.com/${OWNER}/${REPO}/blob/${BRANCH}/${path}`;
+    }
+
+    async function fetchJsonSafe(url) {
+      const res = await fetch(url);
+      if (!res.ok) return null;
+      return res.json();
+    }
+
+    async function loadApps() {
+      try {
+        const apiUrl = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${APPS_PATH}?ref=${BRANCH}`;
+        const res = await fetch(apiUrl);
+        if (!res.ok) {
+          throw new Error(`GitHub API returned ${res.status}.`);
+        }
+
+        const entries = await res.json();
+        if (!Array.isArray(entries)) {
+          throw new Error("Expected a directory listing for apps/.");
+        }
+
+        const items = await Promise.all(entries.map(async (entry) => {
+          if (entry.type === "dir") {
+            const manifest = await fetchJsonSafe(rawUrl(`${entry.path}/manifest.json`));
+            return {
+              slug: entry.name,
+              name: manifest?.name || entry.name,
+              packageName: manifest?.packageName || "",
+              version: manifest?.version || "",
+              summary: manifest?.summary || "",
+              downloadUrl: manifest?.downloadUrl || "",
+              iconUrl: manifest?.iconUrl || "",
+              sourceUrl: repoUrl(entry.path)
+            };
+          }
+
+          if (entry.type === "file" && entry.name.endsWith(".json")) {
+            const manifest = await fetchJsonSafe(rawUrl(entry.path));
+            const slug = entry.name.replace(/\.json$/i, "");
+            return {
+              slug,
+              name: manifest?.name || slug,
+              packageName: manifest?.packageName || "",
+              version: manifest?.version || "",
+              summary: manifest?.summary || "",
+              downloadUrl: manifest?.downloadUrl || "",
+              iconUrl: manifest?.iconUrl || "",
+              sourceUrl: repoUrl(entry.path)
+            };
+          }
+
+          return null;
+        }));
+
+        allApps = items
+          .filter(Boolean)
+          .sort((a, b) => a.name.localeCompare(b.name));
+
+        renderApps(allApps);
+      } catch (err) {
+        statusEl.textContent = err.message || "Failed to load apps.";
+      }
+    }
+
+    function renderApps(apps) {
+      if (!apps.length) {
+        listEl.hidden = true;
+        statusEl.textContent = "No apps found.";
+        return;
+      }
+
+      statusEl.textContent = `${apps.length} app(s):`;
+      listEl.hidden = false;
+      listEl.innerHTML = "";
+
+      for (const app of apps) {
+        const li = document.createElement("li");
+
+        if (app.iconUrl) {
+          const img = document.createElement("img");
+          img.src = app.iconUrl;
+          img.alt = `${app.name} icon`;
+          img.width = 32;
+          img.height = 32;
+          li.appendChild(img);
+          li.append(" ");
+        }
+
+        const title = document.createElement("strong");
+        title.textContent = app.name;
+        li.appendChild(title);
+
+        if (app.version) {
+          li.append(` v${app.version}`);
+        }
+        if (app.packageName) {
+          li.append(` (${app.packageName})`);
+        }
+        if (app.summary) {
+          li.append(` — ${app.summary}`);
+        }
+
+        li.append(" ");
+
+        const sourceLink = document.createElement("a");
+        sourceLink.href = app.sourceUrl;
+        sourceLink.textContent = `apps/${app.slug}`;
+        li.appendChild(sourceLink);
+
+        li.append(" ");
+
+        const downloadBtn = document.createElement("button");
+        downloadBtn.type = "button";
+
+        if (app.downloadUrl) {
+          downloadBtn.textContent = "Download";
+          downloadBtn.addEventListener("click", () => {
+            window.open(app.downloadUrl, "_blank", "noopener,noreferrer");
+          });
+        } else {
+          downloadBtn.textContent = "No download";
+          downloadBtn.disabled = true;
+        }
+
+        li.appendChild(downloadBtn);
+        listEl.appendChild(li);
+      }
+    }
+
+    searchEl.addEventListener("input", (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      if (!q) {
+        renderApps(allApps);
+        return;
+      }
+      renderApps(allApps.filter((app) =>
+        app.name.toLowerCase().includes(q) ||
+        app.packageName.toLowerCase().includes(q) ||
+        app.summary.toLowerCase().includes(q)
+      ));
+    });
+
+    loadApps();
+  </script>
+</body>
+</html>
