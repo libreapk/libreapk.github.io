@@ -1,4 +1,5 @@
 {
+  "local": true,
   "name": "Aurora Store",
   "packageName": "org.libreapk.Aurora",
   "version": "1.0.0",
